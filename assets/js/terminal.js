@@ -12,14 +12,20 @@ const MAX_LINES = 60;
 const CHANNELS = {
   whatsapp: {
     label: "whatsapp",
-    href: "https://wa.me/92300 0123456",
-    detail: "+92 300 0123456",
+    href: "https://wa.me/923000810352",
+    detail: "+92 300 0810352",
     rel: "noopener",
   },
   email: {
     label: "email",
     href: "mailto:aleemssg@gmail.com",
     detail: "aleemssg@gmail.com",
+    rel: "",
+  },
+  call: {
+    label: "discovery call",
+    href: "mailto:aleemssg@gmail.com?subject=Discovery%20call%20request",
+    detail: "15 minutes, no pitch",
     rel: "",
   },
   github: {
@@ -35,6 +41,7 @@ const HELP = [
   ["", "  help      show this list"],
   ["", "  whatsapp  open the WhatsApp channel"],
   ["", "  email     open the mail channel"],
+  ["", "  call      request a discovery call"],
   ["", "  github    open the GitHub profile"],
   ["", "  whoami    one-line profile"],
   ["", "  clear     wipe the scrollback"],
@@ -98,11 +105,13 @@ export function initTerminal() {
           ? "email"
           : command === "gh" || command === "github"
             ? "github"
-            : null;
+            : command === "call" || command === "book"
+              ? "call"
+              : null;
 
     if (key) {
       const ch = CHANNELS[key];
-      const target = key === "email" ? "" : ' target="_blank"';
+      const target = key === "email" || key === "call" ? "" : ' target="_blank"';
       const rel = ch.rel ? ` rel="${ch.rel}"` : "";
       push(`[ok] ${esc(ch.label)} — ${esc(ch.detail)}`, "cli__line--ok");
       push(

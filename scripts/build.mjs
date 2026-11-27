@@ -34,6 +34,7 @@ const COPY_FILES = [
   "apple-touch-icon.png",
   "blog.html",
   "404.html",
+  "link-in-bio.html",
 ];
 
 async function copyDir(rel) {
