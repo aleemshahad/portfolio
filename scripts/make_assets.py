@@ -70,42 +70,13 @@ def load(name: str, size: int, weight: int | None = None) -> ImageFont.FreeTypeF
 
 # ── the icon mark (mirrors icon.svg exactly) ──────────────────────
 def draw_mark(size: int) -> Image.Image:
-    """the AS monogram: chevron + underscore on the near-black ground"""
-    s = size / 32.0
-    ss = 4                       # supersample for crisp hairlines
-    big = size * ss
-    b = big / 32.0
-
-    img = Image.new("RGBA", (big, big), GROUND + (255,))
-    d = ImageDraw.Draw(img)
-
-    # inner hairline frame (1.5px inset, 1px stroke in the source)
-    pad = 1.5 * b
-    d.rectangle(
-        [pad, pad, big - pad - 1, big - pad - 1],
-        outline=HAIRLINE + (255,),
-        width=max(1, round(1 * b)),
-    )
-
-    stroke = max(1, round(2.4 * b))
-    # chevron: M9 11.5 L14 16 L9 20.5
-    chevron = [(9 * b, 11.5 * b), (14 * b, 16 * b), (9 * b, 20.5 * b)]
-    d.line(chevron, fill=ACCENT + (255,), width=stroke, joint="curve")
-    for x, y in chevron:          # square caps
-        r = stroke / 2
-        d.rectangle([x - r, y - r, x + r, y + r], fill=ACCENT + (255,))
-
-    # underscore: M16.5 21.5 h7
-    d.line(
-        [(16.5 * b, 21.5 * b), (23.5 * b, 21.5 * b)],
-        fill=INK + (255,),
-        width=stroke,
-    )
-    for x, y in [(16.5 * b, 21.5 * b), (23.5 * b, 21.5 * b)]:
-        r = stroke / 2
-        d.rectangle([x - r, y - r, x + r, y + r], fill=INK + (255,))
-
-    return img.resize((size, size), Image.LANCZOS)
+    """Use the cyan Nexus mark as the square app/fav icon source."""
+    logo = Image.open(ROOT / "assets" / "images" / "nexus-automation-logo.png").convert("RGBA")
+    mark = logo.crop((0, 0, int(logo.height * 1.05), logo.height))
+    mark.thumbnail((size - 8, size - 8), Image.LANCZOS)
+    out = Image.new("RGBA", (size, size), GROUND + (255,))
+    out.alpha_composite(mark, ((size - mark.width) // 2, (size - mark.height) // 2))
+    return out
 
 
 def make_favicon() -> None:
@@ -182,6 +153,9 @@ def make_og() -> None:
     W, H = 1200 * S, 630 * S
     img = Image.new("RGBA", (W, H), GROUND + (255,))
     img.alpha_composite(node_field((W, H)))
+    logo = Image.open(ROOT / "assets" / "images" / "nexus-automation-logo.png").convert("RGBA")
+    logo.thumbnail((520 * S, 174 * S), Image.LANCZOS)
+    img.alpha_composite(logo, (W - logo.width - 78 * S, 58 * S))
 
     # the left rail the page reserves on wide screens
     d = ImageDraw.Draw(img)

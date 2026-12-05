@@ -295,6 +295,13 @@
     align-items: baseline;
     justify-content: space-between;
   }
+  .footer__logo {
+    inline-size: clamp(9rem, 18vw, 12rem);
+    block-size: 40px;
+    flex: 0 0 auto;
+    object-fit: contain;
+    object-position: left center;
+  }
   .site-footer p, .site-footer a, .site-footer span {
     font-family: var(--font-mono);
     font-size: var(--text-sm);

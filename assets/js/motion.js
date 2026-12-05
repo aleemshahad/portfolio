@@ -63,6 +63,7 @@ function intro(gsap) {
   tl.to(".site-header .brand", { opacity: 1, y: 0, duration: 0.6 }, 0)
     .to(".site-header .site-nav li", { opacity: 1, y: 0, stagger: 0.05, duration: 0.55 }, 0.08)
     .to(".site-header .header__end", { opacity: 1, y: 0, duration: 0.55 }, 0.22)
+    .to(".hero__brandmark", { opacity: 1, y: 0, duration: 0.7 }, 0.18)
     .to(".hero__title .line__in", { y: 0, duration: 1.0, stagger: 0.1 }, 0.05)
     .to(".hero__lead", { opacity: 1, y: 0, duration: 0.7 }, 0.38)
     .to(".hero__roles", { opacity: 1, y: 0, duration: 0.6 }, 0.5)

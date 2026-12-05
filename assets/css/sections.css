@@ -67,6 +67,15 @@
 
   .hero__main { min-width: 0; }
 
+  .hero__brandmark {
+    display: block;
+    inline-size: clamp(11rem, 20vw, 16rem);
+    block-size: 3.25rem;
+    margin-block-start: var(--space-s);
+    object-fit: contain;
+    object-position: left center;
+  }
+
   .hero__title {
     margin-block: var(--space-m) var(--space-m);
     font-size: var(--text-h1);
