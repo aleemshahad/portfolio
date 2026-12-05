@@ -3,29 +3,33 @@
    1 · PRIMITIVE  raw values, no meaning
    2 · SEMANTIC   roles the page reasons about (component CSS reads ONLY these)
    3 · COMPONENT  a genuine deviation from a role
-   Palette: near-black ground, off-white ink, ONE signal hue (cyan),
-   one amber used only inside terminal strings. No gradients as ground.
+   Palette: Obsidian Navy, Electric Cyan, Signal Mint for live states,
+   and one amber used only inside terminal strings. No gradients as ground.
    ============================================================= */
 
 :root {
   /* ── 1 · PRIMITIVE ───────────────────────────────────────── */
-  --ink-000: #04060a;
+  --ink-000: #070b14;
   --ink-050: #06090e;
   --ink-100: #0a0e14;
   --ink-150: #0e131a;
   --ink-200: #131a23;
   --ink-300: #1e2731;
   --ink-400: #2c3743;
-  --ink-500: #8492a0;
-  --ink-600: #a1adba;
-  --ink-700: #b9c3cf;
-  --ink-900: #eef2f7;
+  --ink-500: #64748b;
+  --ink-600: #94a3b8;
+  --ink-700: #cbd5e1;
+  --ink-900: #f8fafc;
 
-  --signal-300: #8af5ff;
-  --signal-500: #00d8ff;
+  --signal-300: #38e2ff;
+  --signal-500: #00d4ff;
   --signal-600: #00b6d8;
+  --teal-500: #0891b2;
+  --status-live: #10b981;
+  --status-live-text: #34d399;
   --amber-500: #e6b348;
 
+  --font-body: "Inter", "Segoe UI", Arial, sans-serif;
   --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
@@ -48,10 +52,10 @@
   --accent:        var(--signal-500);
   --accent-strong: var(--signal-600);
   --accent-soft:   var(--signal-300);
-  --accent-on:     #03110a;
+  --accent-on:     #070b14;
   --string:        var(--amber-500);
   --focus:         var(--signal-500);
-  --brand-cyan:    #00d8ff;
+  --brand-cyan:    #00d4ff;
 
   /* ── 3 · COMPONENT (only where a component genuinely deviates) */
   --radius: 0px;                 /* creative/terminal dialect: one radius, and it is none */

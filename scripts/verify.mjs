@@ -86,6 +86,7 @@ const REQUIRED = [
   "assets/data/repos.json",
   "assets/fonts/SpaceGrotesk.woff2",
   "assets/fonts/JetBrainsMono.woff2",
+  "assets/fonts/Inter.woff2",
   "assets/vendor/gsap.min.js",
   "assets/vendor/ScrollTrigger.min.js",
 ];
@@ -104,7 +105,7 @@ if (existsSync(join(TARGET, "404.html"))) {
 }
 
 /* fonts must be real files, not empty stubs */
-for (const f of ["assets/fonts/SpaceGrotesk.woff2", "assets/fonts/JetBrainsMono.woff2"]) {
+for (const f of ["assets/fonts/SpaceGrotesk.woff2", "assets/fonts/JetBrainsMono.woff2", "assets/fonts/Inter.woff2"]) {
   const p = join(TARGET, f);
   if (!existsSync(p)) continue;
   const s = await stat(p);
@@ -304,9 +305,16 @@ if (index) {
 
   if (!/@context"\s*:\s*"https:\/\/schema\.org/.test(index)) fail("index.html: missing Person JSON-LD");
 
-  /* the cyan brand accent is part of the rendered design contract */
-  if (!/#00d8ff/i.test(await readFile(cssPath, "utf8").catch(() => ""))) {
-    fail("site.css: brand cyan #00d8ff missing from the built stylesheet");
+  /* locked Nexus palette and separate hero tagline are part of the rendered design contract */
+  const css = await readFile(cssPath, "utf8").catch(() => "");
+  if (!/#00d4ff/i.test(css)) {
+    fail("site.css: Electric Cyan #00D4FF missing from the built stylesheet");
+  }
+  if (!/#070b14/i.test(css) || !/#0891b2/i.test(css) || !/#10b981/i.test(css)) {
+    fail("site.css: one or more locked brand colors are missing");
+  }
+  if (!/--font-body:\s*["']Inter["']/i.test(css) || !/font-family:\s*var\(--font-body\)/i.test(css)) {
+    fail("site.css: Inter body font is missing");
   }
   if (!/assets\/images\/nexus-mark\.svg/.test(index) || !/SMARTER SYSTEMS\. BETTER BUSINESS\./.test(index)) {
     fail("index.html: vector Nexus lockup or separate hero tagline is missing");

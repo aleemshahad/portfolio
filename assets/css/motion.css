@@ -36,6 +36,9 @@
   [data-motion="on"] .hero__lockup .brand__divider {
     transform: scaleY(0);
   }
+  [data-motion="on"] .hero__lockup .brand__symbol {
+    clip-path: inset(0 100% 0 0);
+  }
   [data-motion="on"] .hero__lockup .brand__nexus,
   [data-motion="on"] .hero__lockup .brand__automation,
   [data-motion="on"] .hero__lockup .brand__tagline {
@@ -82,6 +85,7 @@
     .hero__lead, .hero__actions, .hero__roles, .hero__tagline,
     .hero__lockup .brand__nexus, .hero__lockup .brand__automation,
     .hero__lockup .brand__tagline, .hero__lockup .brand__divider,
+    .hero__lockup .brand__symbol,
     .hero__side > *, .hero__title .line__in,
     .site-header .brand, .site-header .site-nav li, .site-header .header__end {
       opacity: 1 !important;

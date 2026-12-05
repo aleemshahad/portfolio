@@ -8,8 +8,8 @@ from icon.svg. Everything is supersampled 2x (4x for the tiny favicon)
 and downsampled, which is what gives the hairlines clean edges.
 
 Fonts are converted out of the self-hosted woff2 subsets with fontTools,
-so the Open Graph card is set in the real Space Grotesk / JetBrains Mono
-rather than a system fallback.
+so the Open Graph card uses the same Inter, Space Grotesk, and JetBrains
+Mono faces as the site rather than a system fallback.
 
   python3 scripts/make_assets.py
 
@@ -32,11 +32,12 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "assets" / "fonts"
 
-GROUND = (4, 6, 10)          # --ink-000  #04060a
+GROUND = (7, 11, 20)         # --ink-000  #070b14
 HAIRLINE = (30, 39, 49)      # --border   #1e2731
-ACCENT = (0, 216, 255)       # --brand-cyan #00d8ff
-INK = (238, 242, 247)        # --text     #eef2f7
-MUTED = (139, 154, 171)      # --text-muted #8b9aab
+ACCENT = (0, 212, 255)       # --brand-cyan #00d4ff
+TEAL = (8, 145, 178)         # --teal-500 #0891b2
+INK = (248, 250, 252)        # --text     #f8fafc
+MUTED = (148, 163, 184)      # --text-muted #94a3b8
 FAINT = (22, 30, 38)         # panel fill / faint rules
 
 
@@ -68,27 +69,106 @@ def load(name: str, size: int, weight: int | None = None) -> ImageFont.FreeTypeF
     return font
 
 
-# ── the icon mark (mirrors the Nexus ribbon SVG) ──────────────────
+# ── the icon mark (mirrors icon.svg) ──────────────────────────────
+_MARK_MASTER: Image.Image | None = None
+
+
+def _cubic(p0, p1, p2, p3, steps=32):
+    points = []
+    for step in range(steps + 1):
+        t = step / steps
+        u = 1 - t
+        points.append((
+            u**3 * p0[0] + 3 * u**2 * t * p1[0] + 3 * u * t**2 * p2[0] + t**3 * p3[0],
+            u**3 * p0[1] + 3 * u**2 * t * p1[1] + 3 * u * t**2 * p2[1] + t**3 * p3[1],
+        ))
+    return points
+
+
+def _gradient(size, start, end, stops):
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length_squared = dx * dx + dy * dy
+    pixels = bytearray(size * size * 4)
+    for y in range(size):
+        for x in range(size):
+            position = max(0.0, min(1.0, ((x - start[0]) * dx + (y - start[1]) * dy) / length_squared))
+            for index in range(len(stops) - 1):
+                left, left_color = stops[index]
+                right, right_color = stops[index + 1]
+                if position <= right:
+                    amount = (position - left) / (right - left)
+                    color = tuple(round(a + (b - a) * amount) for a, b in zip(left_color, right_color))
+                    break
+            else:
+                color = stops[-1][1]
+            offset = (y * size + x) * 4
+            pixels[offset:offset + 4] = bytes((*color, 255))
+    return Image.frombytes("RGBA", (size, size), bytes(pixels))
+
+
+def _master_mark() -> Image.Image:
+    global _MARK_MASTER
+    if _MARK_MASTER is not None:
+        return _MARK_MASTER
+
+    scale = 4
+    canvas_size = 256 * scale
+    img = Image.new("RGBA", (canvas_size, canvas_size), GROUND + (255,))
+
+    def path(points, gradient):
+        mask = Image.new("L", (canvas_size, canvas_size), 0)
+        ImageDraw.Draw(mask).polygon(
+            [(round(x * scale), round(y * scale)) for x, y in points],
+            fill=255,
+        )
+        img.paste(gradient, (0, 0), mask)
+
+    left = [(36, 68)] + _cubic((36, 68), (36, 52), (46, 42), (60, 38))[1:]
+    left += [(72, 78), (72, 192), (36, 222)]
+    path(left, _gradient(canvas_size, (36 * scale, 48 * scale), (72 * scale, 216 * scale), [
+        (0.0, (6, 90, 117)), (0.55, TEAL), (1.0, ACCENT),
+    ]))
+
+    fold = [(84, 114), (182, 204)] + _cubic((182, 204), (172, 214), (158, 214), (146, 204))[1:]
+    fold += [(84, 146)]
+    path(fold, _gradient(canvas_size, (76 * scale, 120 * scale), (184 * scale, 216 * scale), [
+        (0.0, (5, 63, 84)), (0.65, TEAL), (1.0, ACCENT),
+    ]))
+
+    right = [(184, 34), (220, 64), (220, 176)]
+    right += _cubic((220, 176), (220, 192), (208, 202), (194, 202))[1:]
+    right += [(184, 166)]
+    path(right, _gradient(canvas_size, (184 * scale, 36 * scale), (220 * scale, 196 * scale), [
+        (0.0, (56, 226, 255)), (0.55, ACCENT), (1.0, TEAL),
+    ]))
+
+    diagonal = [(40, 56)] + _cubic((40, 56), (46, 38), (66, 32), (82, 46))[1:]
+    diagonal += [(208, 162)]
+    diagonal += _cubic((208, 162), (218, 172), (220, 186), (212, 196))[1:]
+    diagonal += _cubic((212, 196), (204, 206), (188, 206), (176, 196))[1:]
+    diagonal += [(64, 92)]
+    diagonal += _cubic((64, 92), (54, 83), (42, 74), (36, 68))[1:]
+    diagonal += _cubic((36, 68), (36, 63), (38, 59), (40, 56))[1:]
+    path(diagonal, _gradient(canvas_size, (48 * scale, 36 * scale), (208 * scale, 188 * scale), [
+        (0.0, (56, 226, 255)), (0.45, ACCENT), (1.0, TEAL),
+    ]))
+
+    highlight = [(44, 52)] + _cubic((44, 52), (52, 39), (68, 37), (82, 49))[1:] + [(196, 154)]
+    overlay = Image.new("RGBA", (canvas_size, canvas_size), (0, 0, 0, 0))
+    ImageDraw.Draw(overlay).line(
+        [(round(x * scale), round(y * scale)) for x, y in highlight],
+        fill=(56, 226, 255, 140),
+        width=2 * scale,
+        joint="curve",
+    )
+    img.alpha_composite(overlay)
+    _MARK_MASTER = img
+    return img
+
+
 def draw_mark(size: int) -> Image.Image:
     """Rasterize the vector ribbon mark for square platform icon formats."""
-    scale = size * 4 / 96
-    canvas_size = size * 4
-    img = Image.new("RGBA", (canvas_size, canvas_size), GROUND + (255,))
-    draw = ImageDraw.Draw(img)
-
-    def points(coords):
-        return [(round(x * scale), round(y * scale)) for x, y in coords]
-
-    ribbon = points([(17, 77), (17, 28), (20, 20), (24, 18), (31, 21), (72, 58), (72, 17)])
-    draw.line(ribbon, fill=(0, 111, 145, 255), width=max(2, round(20 * scale)), joint="curve")
-    draw.line(ribbon, fill=(0, 216, 255, 255), width=max(2, round(15 * scale)), joint="curve")
-    draw.line(points([(25, 25), (67, 63)]), fill=(0, 121, 157, 255), width=max(1, round(4 * scale)))
-    draw.line(points([(72, 21), (72, 56)]), fill=(138, 245, 255, 255), width=max(1, round(2 * scale)))
-
-    for x, y in (ribbon[0], ribbon[-1]):
-        radius = max(1, round(7.5 * scale))
-        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(0, 216, 255, 255))
-    return img.resize((size, size), Image.LANCZOS)
+    return _master_mark().resize((size, size), Image.LANCZOS)
 
 
 def make_favicon() -> None:
@@ -204,7 +284,7 @@ def make_og() -> None:
     d.text(
         (pad, 414 * S),
         "Technical SEO  /  Python + CDP automation  /  Full-stack",
-        font=load("SpaceGrotesk.woff2", 26 * S, 400),
+        font=load("Inter.woff2", 26 * S),
         fill=MUTED + (255,),
     )
 
