@@ -29,25 +29,16 @@
   .brand {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2xs);
     min-height: 44px;
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    font-weight: 600;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--text);
     margin-inline-end: auto;
   }
-  .brand__mark {
-    color: var(--accent);
-    border: var(--hair) solid color-mix(in oklab, var(--accent) 45%, transparent);
-    padding: .2em .4em;
-    line-height: 1;
+  .brand__logo {
+    display: block;
+    inline-size: clamp(9rem, 18vw, 13.5rem);
+    block-size: 44px;
+    object-fit: contain;
+    object-position: left center;
   }
-  .brand__name { display: none; }
-  @media (min-width: 48rem) { .brand__name { display: inline; } }
-  @media (hover: hover) and (pointer: fine) { .brand:hover .brand__mark { background: var(--accent); color: var(--accent-on); } }
 
   .site-nav { display: none; }
   @media (min-width: 60rem) {
