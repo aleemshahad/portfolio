@@ -1,7 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#04060a"/>
-  <rect x="4" y="4" width="56" height="56" fill="none" stroke="#1e2731" stroke-width="2"/>
-  <path d="M12 42V22l20 14V16" fill="none" stroke="#2fe08a" stroke-width="7" stroke-linejoin="miter"/>
-  <path d="M32 16h20v20l-10 10H32V30" fill="none" stroke="#eef2f7" stroke-width="7" stroke-linejoin="miter"/>
-  <path d="M52 16 42 26" fill="none" stroke="#2fe08a" stroke-width="7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none">
+  <defs>
+    <linearGradient id="ribbon" x1="13" y1="76" x2="78" y2="15" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0087B1"/>
+      <stop offset=".48" stop-color="#00D8FF"/>
+      <stop offset="1" stop-color="#73F2FF"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="22" y1="27" x2="69" y2="63" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#00799D"/>
+      <stop offset="1" stop-color="#00D8FF"/>
+    </linearGradient>
+  </defs>
+  <path d="M17 77V28C17 19 24 15 31 21L72 58V17" stroke="#006F91" stroke-width="20" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M17 77V28C17 19 24 15 31 21L72 58V17" stroke="url(#ribbon)" stroke-width="15" stroke-linecap="square" stroke-linejoin="round"/>
+  <path d="M25 25L67 63" stroke="url(#fold)" stroke-width="4" stroke-linecap="square"/>
+  <path d="M72 21V56" stroke="#8AF5FF" stroke-width="2" stroke-linecap="square"/>
 </svg>

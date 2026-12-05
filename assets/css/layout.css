@@ -16,14 +16,15 @@
     align-items: center;
     gap: var(--space-m);
     padding-inline: var(--gutter);
-    background: transparent;
-    border-block-end: var(--hair) solid transparent;
+    background-color: color-mix(in oklab, var(--bg) 88%, transparent);
+    border-block-end: var(--hair) solid var(--rule);
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    backdrop-filter: blur(14px) saturate(125%);
     transition: background-color var(--dur-standard) var(--ease-standard),
                 border-color var(--dur-standard) var(--ease-standard);
   }
   .site-header[data-stuck="true"] {
-    background-color: color-mix(in oklab, var(--ink-000) 92%, transparent);
-    border-block-end-color: var(--rule);
+    background-color: color-mix(in oklab, var(--bg) 94%, transparent);
   }
 
   .brand {
@@ -32,12 +33,83 @@
     min-height: 44px;
     margin-inline-end: auto;
   }
-  .brand__logo {
+  .brand-lockup {
+    display: inline-grid;
+    grid-template-columns: auto 1px auto;
+    align-items: center;
+    gap: .65rem;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .brand__symbol {
     display: block;
-    inline-size: clamp(9rem, 18vw, 13.5rem);
-    block-size: 44px;
-    object-fit: contain;
-    object-position: left center;
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    max-inline-size: none;
+    flex: none;
+    transition: filter var(--dur-standard) var(--ease-out-expo);
+  }
+  .brand__divider {
+    display: block;
+    inline-size: 1px;
+    block-size: 2rem;
+    background: var(--brand-cyan);
+    opacity: .8;
+    transform-origin: center;
+  }
+  .brand__type {
+    display: grid;
+    gap: .13rem;
+    min-width: 0;
+  }
+  .brand__nexus {
+    position: relative;
+    display: block;
+    color: var(--text);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: .96;
+    letter-spacing: .035em;
+    white-space: nowrap;
+  }
+  .brand__x { position: relative; display: inline-block; }
+  .brand__x-cyan {
+    position: absolute;
+    inset: 0;
+    color: var(--brand-cyan);
+    clip-path: inset(0 0 0 50%);
+  }
+  .brand__automation {
+    display: block;
+    color: var(--brand-cyan);
+    font-family: var(--font-mono);
+    font-size: .56rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .24em;
+    white-space: nowrap;
+  }
+  .brand-lockup:focus-visible { outline: 2px solid var(--focus); outline-offset: 5px; }
+  @media (hover: hover) and (pointer: fine) {
+    .brand-lockup:hover .brand__symbol {
+      filter: drop-shadow(0 0 8px color-mix(in oklab, var(--brand-cyan) 62%, transparent));
+    }
+  }
+  .brand-lockup--nav { grid-template-columns: 2.25rem 1px auto; gap: .55rem; }
+  .brand-lockup--nav .brand__divider { block-size: 1.85rem; }
+  .brand-lockup--nav .brand__nexus { font-size: .98rem; }
+  .brand-lockup--nav .brand__automation { font-size: .625rem; letter-spacing: .18em; }
+  .brand-lockup--footer { grid-template-columns: 2rem 1px auto; gap: .5rem; }
+  .brand-lockup--footer .brand__divider { block-size: 1.7rem; }
+  .brand-lockup--footer .brand__nexus { font-size: .88rem; }
+  .brand-lockup--footer .brand__automation { font-size: .56rem; letter-spacing: .18em; }
+  .brand-lockup--footer:focus-visible { outline-offset: 4px; }
+  @media (max-width: 24rem) {
+    .brand-lockup--nav { grid-template-columns: 1.9rem 1px auto; gap: .4rem; }
+    .brand-lockup--nav .brand__symbol { inline-size: 1.9rem; block-size: 1.9rem; }
+    .brand-lockup--nav .brand__nexus { font-size: .88rem; }
+    .brand-lockup--nav .brand__automation { font-size: .56rem; letter-spacing: .16em; }
   }
 
   .site-nav { display: none; }
@@ -52,7 +124,7 @@
       font-size: var(--text-sm);
       letter-spacing: .06em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       transition: color var(--dur-fast) var(--ease-out-expo);
     }
     .site-nav a::after {
@@ -215,8 +287,8 @@
     }
     .rail__label {
       font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: .16em;
+      font-size: 12px;
+      letter-spacing: .12em;
       text-transform: uppercase;
       color: var(--text-faint);
       writing-mode: vertical-rl;
@@ -294,13 +366,6 @@
     gap: var(--space-m);
     align-items: baseline;
     justify-content: space-between;
-  }
-  .footer__logo {
-    inline-size: clamp(9rem, 18vw, 12rem);
-    block-size: 40px;
-    flex: 0 0 auto;
-    object-fit: contain;
-    object-position: left center;
   }
   .site-footer p, .site-footer a, .site-footer span {
     font-family: var(--font-mono);

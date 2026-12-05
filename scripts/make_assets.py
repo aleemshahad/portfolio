@@ -34,7 +34,7 @@ FONTS = ROOT / "assets" / "fonts"
 
 GROUND = (4, 6, 10)          # --ink-000  #04060a
 HAIRLINE = (30, 39, 49)      # --border   #1e2731
-ACCENT = (47, 224, 138)      # --accent   #2fe08a
+ACCENT = (0, 216, 255)       # --brand-cyan #00d8ff
 INK = (238, 242, 247)        # --text     #eef2f7
 MUTED = (139, 154, 171)      # --text-muted #8b9aab
 FAINT = (22, 30, 38)         # panel fill / faint rules
@@ -68,15 +68,27 @@ def load(name: str, size: int, weight: int | None = None) -> ImageFont.FreeTypeF
     return font
 
 
-# ── the icon mark (mirrors icon.svg exactly) ──────────────────────
+# ── the icon mark (mirrors the Nexus ribbon SVG) ──────────────────
 def draw_mark(size: int) -> Image.Image:
-    """Use the cyan Nexus mark as the square app/fav icon source."""
-    logo = Image.open(ROOT / "assets" / "images" / "nexus-automation-logo.png").convert("RGBA")
-    mark = logo.crop((0, 0, int(logo.height * 1.05), logo.height))
-    mark.thumbnail((size - 8, size - 8), Image.LANCZOS)
-    out = Image.new("RGBA", (size, size), GROUND + (255,))
-    out.alpha_composite(mark, ((size - mark.width) // 2, (size - mark.height) // 2))
-    return out
+    """Rasterize the vector ribbon mark for square platform icon formats."""
+    scale = size * 4 / 96
+    canvas_size = size * 4
+    img = Image.new("RGBA", (canvas_size, canvas_size), GROUND + (255,))
+    draw = ImageDraw.Draw(img)
+
+    def points(coords):
+        return [(round(x * scale), round(y * scale)) for x, y in coords]
+
+    ribbon = points([(17, 77), (17, 28), (20, 20), (24, 18), (31, 21), (72, 58), (72, 17)])
+    draw.line(ribbon, fill=(0, 111, 145, 255), width=max(2, round(20 * scale)), joint="curve")
+    draw.line(ribbon, fill=(0, 216, 255, 255), width=max(2, round(15 * scale)), joint="curve")
+    draw.line(points([(25, 25), (67, 63)]), fill=(0, 121, 157, 255), width=max(1, round(4 * scale)))
+    draw.line(points([(72, 21), (72, 56)]), fill=(138, 245, 255, 255), width=max(1, round(2 * scale)))
+
+    for x, y in (ribbon[0], ribbon[-1]):
+        radius = max(1, round(7.5 * scale))
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=(0, 216, 255, 255))
+    return img.resize((size, size), Image.LANCZOS)
 
 
 def make_favicon() -> None:
@@ -153,10 +165,6 @@ def make_og() -> None:
     W, H = 1200 * S, 630 * S
     img = Image.new("RGBA", (W, H), GROUND + (255,))
     img.alpha_composite(node_field((W, H)))
-    logo = Image.open(ROOT / "assets" / "images" / "nexus-automation-logo.png").convert("RGBA")
-    logo.thumbnail((520 * S, 174 * S), Image.LANCZOS)
-    img.alpha_composite(logo, (W - logo.width - 78 * S, 58 * S))
-
     # the left rail the page reserves on wide screens
     d = ImageDraw.Draw(img)
     rail = 10 * S
@@ -167,6 +175,19 @@ def make_og() -> None:
     h1b = load("SpaceGrotesk.woff2", 118 * S, 300)
     mono = load("JetBrainsMono.woff2", 19 * S, 500)
     mono_s = load("JetBrainsMono.woff2", 16 * S, 500)
+
+    # vector brand mark rasterized for the social-preview image
+    mark = draw_mark(102 * S)
+    mark_x, mark_y = W - pad - mark.width, 56 * S
+    img.alpha_composite(mark, (mark_x, mark_y))
+    brand_x = mark_x - 355 * S
+    brand_font = load("SpaceGrotesk.woff2", 46 * S, 700)
+    brand_y = 76 * S
+    nexus_x = brand_x
+    for part, color in (("NE", INK), ("X", ACCENT), ("US", INK)):
+        d.text((nexus_x, brand_y), part, font=brand_font, fill=color + (255,))
+        nexus_x += d.textlength(part, font=brand_font)
+    d.text((brand_x + 2 * S, 140 * S), "A U T O M A T I O N", font=mono, fill=ACCENT + (255,))
 
     # eyebrow
     ey = 92 * S

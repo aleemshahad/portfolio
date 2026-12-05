@@ -29,10 +29,19 @@
   [data-motion="on"] .hero__lead,
   [data-motion="on"] .hero__actions,
   [data-motion="on"] .hero__roles,
-  [data-motion="on"] .hero__brandmark,
   [data-motion="on"] .hero__tagline {
     opacity: 0;
     transform: translate3d(0, 14px, 0);
+  }
+  [data-motion="on"] .hero__lockup .brand__divider {
+    transform: scaleY(0);
+  }
+  [data-motion="on"] .hero__lockup .brand__nexus,
+  [data-motion="on"] .hero__lockup .brand__automation,
+  [data-motion="on"] .hero__lockup .brand__tagline {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translate3d(0, 10px, 0);
   }
   [data-motion="on"] .hero__side > * {
     opacity: 0;
@@ -71,7 +80,8 @@
        any script or stylesheet asked for */
     .rise, .wipe, .metric, .sec-head > *,
     .hero__lead, .hero__actions, .hero__roles, .hero__tagline,
-    .hero__brandmark,
+    .hero__lockup .brand__nexus, .hero__lockup .brand__automation,
+    .hero__lockup .brand__tagline, .hero__lockup .brand__divider,
     .hero__side > *, .hero__title .line__in,
     .site-header .brand, .site-header .site-nav li, .site-header .header__end {
       opacity: 1 !important;

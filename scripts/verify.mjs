@@ -304,9 +304,15 @@ if (index) {
 
   if (!/@context"\s*:\s*"https:\/\/schema\.org/.test(index)) fail("index.html: missing Person JSON-LD");
 
-  /* one accent, used on the status dot */
-  if (!/#2fe08a/i.test(await readFile(cssPath, "utf8").catch(() => ""))) {
-    fail("site.css: accent #2fe08a missing from the built stylesheet");
+  /* the cyan brand accent is part of the rendered design contract */
+  if (!/#00d8ff/i.test(await readFile(cssPath, "utf8").catch(() => ""))) {
+    fail("site.css: brand cyan #00d8ff missing from the built stylesheet");
+  }
+  if (!/assets\/images\/nexus-mark\.svg/.test(index) || !/SMARTER SYSTEMS\. BETTER BUSINESS\./.test(index)) {
+    fail("index.html: vector Nexus lockup or separate hero tagline is missing");
+  }
+  if (/nexus-automation-logo\.png/.test(index)) {
+    fail("index.html: raster logo used instead of the vector brand lockup");
   }
 }
 
